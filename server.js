@@ -8,34 +8,49 @@ let items = [
   { id: 1, nombre: 'Producto base', precio: 500, estado: 'disponible' }
 ];
 
+function esPrecioValido(precio) {
+  const num = Number(precio);
+  return precio !== undefined && precio !== null && precio !== '' && !Number.isNaN(num) && num > 0;
+}
+
 app.get('/', (req, res) => {
   res.json({ mensaje: 'API CRUD funcionando con Git Flow' });
 });
 
 app.get('/api/items', (req, res) => {
+  const { estado } = req.query;
+  if (estado) {
+    const filtrados = items.filter((i) => i.estado.toLowerCase() === String(estado).toLowerCase());
+    return res.json(filtrados);
+  }
   res.json(items);
 });
 
 app.get('/api/items/:id', (req, res) => {
-  const item = items.find((i) => i.id === Number(req.params.id));
+  const id = Number(req.params.id);
+  if (Number.isNaN(id) || id <= 0) {
+    return res.status(400).json({ error: 'El id debe ser un número positivo' });
+  }
+  const item = items.find((i) => i.id === id);
   if (!item) return res.status(404).json({ error: 'Elemento no encontrado' });
   res.json(item);
 });
 
 app.post('/api/items', (req, res) => {
   const { nombre, precio, estado } = req.body;
-  if (!nombre || precio === undefined) {
-    return res.status(400).json({ error: 'nombre y precio son obligatorios' });
+  if (!nombre || !esPrecioValido(precio)) {
+    return res.status(400).json({ error: 'nombre es obligatorio y precio debe ser un número mayor que 0' });
   }
   const nuevo = {
     id: items.length ? Math.max(...items.map((i) => i.id)) + 1 : 1,
-    nombre,
+    nombre: String(nombre).trim(),
     precio: Number(precio),
-    estado: estado || 'disponible'
+    estado: estado ? String(estado).trim() : 'disponible'
   };
   items.push(nuevo);
   res.status(201).json(nuevo);
 });
+
 
 
 app.listen(PORT, () => {
