@@ -51,34 +51,7 @@ app.post('/api/items', (req, res) => {
   res.status(201).json(nuevo);
 });
 
-app.put('/api/items/:id', (req, res) => {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id) || id <= 0) {
-    return res.status(400).json({ error: 'El id debe ser un número positivo' });
-  }
-  const item = items.find((i) => i.id === id);
-  if (!item) return res.status(404).json({ error: 'Elemento no encontrado' });
 
-  const { nombre, precio, estado } = req.body;
-  if (precio !== undefined && !esPrecioValido(precio)) {
-    return res.status(400).json({ error: 'precio debe ser un número mayor que 0' });
-  }
-  if (nombre !== undefined) item.nombre = String(nombre).trim();
-  if (precio !== undefined) item.precio = Number(precio);
-  if (estado !== undefined) item.estado = String(estado).trim();
-  res.json(item);
-});
-
-app.delete('/api/items/:id', (req, res) => {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id) || id <= 0) {
-    return res.status(400).json({ error: 'El id debe ser un número positivo' });
-  }
-  const index = items.findIndex((i) => i.id === id);
-  if (index === -1) return res.status(404).json({ error: 'Elemento no encontrado' });
-  const eliminado = items.splice(index, 1)[0];
-  res.json({ mensaje: 'Elemento eliminado', eliminado });
-});
 
 app.listen(PORT, () => {
   console.log(`Servidor activo en http://localhost:${PORT}`);
