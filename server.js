@@ -37,22 +37,6 @@ app.post('/api/items', (req, res) => {
   res.status(201).json(nuevo);
 });
 
-app.put('/api/items/:id', (req, res) => {
-  const item = items.find((i) => i.id === Number(req.params.id));
-  if (!item) return res.status(404).json({ error: 'Elemento no encontrado' });
-  const { nombre, precio, estado } = req.body;
-  if (nombre !== undefined) item.nombre = nombre;
-  if (precio !== undefined) item.precio = Number(precio);
-  if (estado !== undefined) item.estado = estado;
-  res.json(item);
-});
-
-app.delete('/api/items/:id', (req, res) => {
-  const index = items.findIndex((i) => i.id === Number(req.params.id));
-  if (index === -1) return res.status(404).json({ error: 'Elemento no encontrado' });
-  const eliminado = items.splice(index, 1)[0];
-  res.json({ mensaje: 'Elemento eliminado', eliminado });
-});
 
 app.listen(PORT, () => {
   console.log(`Servidor activo en http://localhost:${PORT}`);
