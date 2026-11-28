@@ -37,6 +37,7 @@ app.post('/api/items', (req, res) => {
   res.status(201).json(nuevo);
 });
 
+
 app.listen(PORT, () => {
   console.log(`Servidor activo en http://localhost:${PORT}`);
 });
